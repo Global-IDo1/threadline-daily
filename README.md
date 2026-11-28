@@ -61,7 +61,7 @@ The complete source and configuration for the uploaded 0.0.3 build are included 
 
 ## Requirements
 
-- Node.js 24.x and npm
+- Node.js 24.18.0 or newer and npm. The tablet validation run used Node.js 24.17.0; a fresh installation should use the declared minimum version.
 - A Reddit account connected to the Reddit Developer Platform
 - A subreddit where you can install and playtest the app
 
@@ -90,10 +90,10 @@ The app is uploaded privately for playtesting. It has **not** been submitted for
 ## Hackathon submission links
 
 - App listing: https://developers.reddit.com/apps/threadline-daily
-- Demo post: https://www.reddit.com/r/threadline_daily_dev/comments/1y7kq1z/threadline_daily_conversation_puzzle/
+- Demo post: https://www.reddit.com/r/threadlinepuzzle/comments/1y7mazw/threadline_daily_conversation_puzzle/
 - Source repository: https://github.com/Global-IDo1/threadline-daily
 
-The demo subreddit is the test installation. Its change from private to public has been requested from Reddit moderation and must be approved before the post can serve as the judges' public demo link.
+The demo subreddit is the public test installation (`r/threadlinepuzzle`). Its subscriber count was 1 when checked on 28 November 2026. The linked post is a Reddit custom post created by `threadline-daily` version `0.0.3`.
 
 ## Data and privacy
 
@@ -101,7 +101,7 @@ The server stores a Reddit username, daily score/result, consecutive-day streak,
 
 ## Quality checks
 
-The seven unit tests cover UTC puzzle rotation, daily content cycling, accuracy-first scoring, answer-key privacy, all 30 puzzle mappings, and rejection of malformed or duplicate assignments. The live Reddit playtest verified the 0.0.3 splash-to-game flow, server-timed submission, persisted 3/3 result, and subreddit leaderboard record.
+The seven unit tests cover UTC puzzle rotation, daily content cycling, accuracy-first scoring, answer-key privacy, all 30 puzzle mappings, and rejection of malformed or duplicate assignments. On 28 November 2026, local validation completed successfully: 7/7 unit tests, TypeScript project check, ESLint with zero errors (two non-blocking warnings), and Vite production build. Devvit CLI confirmed that version `0.0.3` is uploaded and installed in `r/threadlinepuzzle`. The public post's Reddit metadata identifies it as a custom post created by the app; the app webview host returned HTTP 200 for the splash page. A full independent judge-side playthrough remains the best final validation.
 
 ## What is next
 
