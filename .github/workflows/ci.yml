@@ -1,0 +1,53 @@
+name: Threadline CI
+
+on:
+  push:
+    branches: [main, community-signal-upgrade]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.18.0"
+          cache: npm
+      - name: Reconstruct Devvit project from submitted source archive
+        run: |
+          mkdir -p app
+          unzip -q threadline-source-0.0.3.zip -d app
+          cp -R upgrade/src/. app/src/
+      - name: Install locked dependencies
+        working-directory: app
+        run: npm ci --no-audit --no-fund
+      - name: Unit tests
+        working-directory: app
+        run: npm run test:unit
+      - name: Type check
+        working-directory: app
+        run: npm run test:types
+      - name: Lint
+        working-directory: app
+        run: npm run lint
+      - name: Production build
+        working-directory: app
+        run: npm run build
+      - name: Package source for tablet deployment
+        run: |
+          cd app
+          zip -qr ../threadline-community-signal-source.zip . -x "node_modules/*" "dist/*"
+      - name: Upload tested source package
+        uses: actions/upload-artifact@v4
+        with:
+          name: threadline-community-signal-source
+          path: threadline-community-signal-source.zip
+          if-no-files-found: error
+          retention-days: 14
