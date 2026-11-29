@@ -24,6 +24,7 @@ jobs:
           mkdir -p app
           unzip -q threadline-source-0.0.3.zip -d app
           cp -R upgrade/src/. app/src/
+          cp README.md SUBMISSION_DRAFT.md PROJECT_STATUS.md app/
       - name: Regenerate lockfile against declared SDK versions
         working-directory: app
         run: npm install --package-lock-only --no-audit --no-fund
