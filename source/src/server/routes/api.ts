@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { redis, reddit } from '@devvit/web/server';
-import { getDailyPuzzle, toPublicPuzzle, validateLinks, calculateScore, type Validation } from '../core/game';
+import { getDailyPuzzle, toPublicPuzzle, validateLinks, calculateScore, summarizeCommunity, type Validation } from '../core/game';
 
 export const api = new Hono();
 
@@ -25,6 +25,24 @@ async function readLeaderboard(key: string) {
   }));
 }
 
+async function readCommunity(puzzle: ReturnType<typeof getDailyPuzzle>) {
+  const prefix = `threadline:community:${puzzle.date}`;
+  const [playersRaw, correctRaw] = await Promise.all([
+    redis.get(`${prefix}:players`),
+    redis.get(`${prefix}:correct`),
+  ]);
+  const voteRows = await Promise.all(
+    puzzle.replies.map((reply) => redis.zRange(`${prefix}:votes:${reply.id}`, 0, 2, { by: 'rank' })),
+  );
+  const votesByReply = Object.fromEntries(
+    puzzle.replies.map((reply, index) => [
+      reply.id,
+      Object.fromEntries((voteRows[index] ?? []).map((row) => [row.member, row.score])),
+    ]),
+  );
+  return summarizeCommunity(puzzle, Number(playersRaw) || 0, Number(correctRaw) || 0, votesByReply);
+}
+
 api.get('/puzzle', async (c) => {
   const puzzle = activePuzzle();
   let previousResult = null;
@@ -47,6 +65,25 @@ api.get('/leaderboard', async (c) => {
   } catch (error) {
     console.error('Threadline leaderboard read failed:', error);
     return c.json({ date: puzzle.date, entries: [], unavailable: true });
+  }
+});
+
+
+api.get('/community', async (c) => {
+  const puzzle = activePuzzle();
+  const username = await reddit.getCurrentUsername();
+  if (!username) return c.json({ error: 'Sign in to see the community reconstruction.' }, 401);
+
+  const priorAttempt = await redis.get(`threadline:attempt:${puzzle.date}:${username}`);
+  if (!priorAttempt) {
+    return c.json({ error: 'Complete today\'s puzzle before viewing the community reconstruction.' }, 403);
+  }
+
+  try {
+    return c.json(await readCommunity(puzzle));
+  } catch (error) {
+    console.error('Threadline community snapshot read failed:', error);
+    return c.json({ error: 'The community reconstruction is temporarily unavailable.' }, 503);
   }
 });
 
@@ -79,10 +116,11 @@ api.post('/submit', async (c) => {
   if (body.puzzleId !== puzzle.id || !body.links || typeof body.links !== 'object' || Array.isArray(body.links)) {
     return c.json({ error: 'This puzzle has changed. Reload today\'s thread and try again.' }, 400);
   }
+  const links = body.links as Record<string, string>;
 
   let validation: Validation;
   try {
-    validation = validateLinks(puzzle, body.links as Record<string, string>);
+    validation = validateLinks(puzzle, links);
   } catch (error) {
     return c.json({ error: error instanceof Error ? error.message : 'Invalid answer.' }, 400);
   }
@@ -147,6 +185,23 @@ api.post('/submit', async (c) => {
   try {
     await redis.expire(boardKey, 35 * 24 * 60 * 60);
     await redis.zAdd(boardKey, { member: username, score });
+
+    // The NX attempt claim above guarantees one contribution per signed-in
+    // Reddit account per UTC day. Only anonymous totals are stored.
+    const communityPrefix = `threadline:community:${puzzle.date}`;
+    const communityKeys = [
+      `${communityPrefix}:players`,
+      `${communityPrefix}:correct`,
+      ...puzzle.replies.map((reply) => `${communityPrefix}:votes:${reply.id}`),
+    ];
+    await redis.incrBy(`${communityPrefix}:players`, 1);
+    await redis.incrBy(`${communityPrefix}:correct`, validation.correct);
+    await Promise.all(
+      puzzle.replies.map((reply) =>
+        redis.zIncrBy(`${communityPrefix}:votes:${reply.id}`, links[reply.id]!, 1),
+      ),
+    );
+    await Promise.all(communityKeys.map((key) => redis.expire(key, 35 * 24 * 60 * 60)));
     const [currentRank, total] = await Promise.all([redis.zRank(boardKey, username), redis.zCard(boardKey)]);
     result.rank = typeof currentRank === 'number' ? total - currentRank : null;
     result.entries = await readLeaderboard(boardKey);
