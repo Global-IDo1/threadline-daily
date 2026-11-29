@@ -77,10 +77,7 @@ function App() {
 
 
   useEffect(() => {
-    if (!result?.username) {
-      setCommunity(null);
-      return;
-    }
+    if (!result?.username) return;
     let active = true;
     fetch('/api/community')
       .then(async (response) => {
