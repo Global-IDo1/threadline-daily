@@ -50,7 +50,17 @@ api.get('/puzzle', async (c) => {
     const username = await reddit.getCurrentUsername();
     if (username) {
       const stored = await redis.get(`threadline:attempt:${puzzle.date}:${username}`);
-      if (stored) previousResult = { ...JSON.parse(stored), community: await readCommunity(puzzle) };
+      if (stored) {
+        const savedResult = JSON.parse(stored);
+        previousResult = savedResult;
+        try {
+          previousResult = { ...savedResult, community: await readCommunity(puzzle) };
+        } catch (communityError) {
+          // A community-counter outage must not hide a player's already-saved result.
+          console.error('Threadline community read failed:', communityError);
+          previousResult = { ...savedResult, community: null };
+        }
+      }
     }
   } catch (error) {
     console.error('Threadline previous-attempt lookup failed:', error);
