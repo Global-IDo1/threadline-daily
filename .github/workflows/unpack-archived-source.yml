@@ -1,0 +1,90 @@
+name: Recover and validate archived source
+
+on:
+  push:
+    branches: [community-upgrade]
+    paths:
+      - ".github/workflows/unpack-archived-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out isolated upgrade branch
+        uses: actions/checkout@v4
+        with:
+          ref: community-upgrade
+          persist-credentials: true
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.18.0"
+          cache: npm
+
+      - name: Safely extract original source archive
+        run: |
+          python - <<'PY'
+          from pathlib import PurePosixPath
+          from zipfile import ZipFile
+          from pathlib import Path
+
+          archive = Path("threadline-source-0.0.3.zip")
+          if not archive.exists():
+              raise SystemExit("Original source archive is missing")
+          target = Path("source")
+          target.mkdir(exist_ok=True)
+          with ZipFile(archive) as z:
+              names = z.namelist()
+              for name in names:
+                  p = PurePosixPath(name)
+                  if p.is_absolute() or ".." in p.parts or not name:
+                      raise SystemExit(f"Unsafe archive path: {name!r}")
+              z.extractall(target)
+          print(f"Extracted {len(names)} checked archive entries")
+          PY
+
+      - name: Install exact locked dependencies
+        working-directory: source
+        run: npm ci
+
+      - name: Run unit tests
+        working-directory: source
+        run: npm run test:unit
+
+      - name: Run TypeScript checks
+        working-directory: source
+        run: npm run test:types
+
+      - name: Run lint
+        working-directory: source
+        run: npm run lint
+
+      - name: Build production bundles
+        working-directory: source
+        run: npm run build
+
+      - name: Commit recovered source on isolated branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source/
+          if git diff --cached --quiet; then
+            echo "No source changes to commit"
+          else
+            git commit -m "Recover original Devvit source for competition upgrade"
+            git push origin HEAD:community-upgrade
+          fi
+
+      - name: Preserve verified build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: threadline-community-upgrade-source-and-build
+          path: |
+            source/
+          if-no-files-found: error
+          retention-days: 7
