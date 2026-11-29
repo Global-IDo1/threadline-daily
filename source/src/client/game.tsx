@@ -21,7 +21,7 @@ type CommunitySnapshot = {
     distribution: Array<{ parentTag: string; votes: number; percent: number }>;
   }>;
 };
-type Result = { username?: string | null; streak?: number; correct: number; total: number; elapsedSeconds: number; score: number; rank: number | null; details: Array<{ replyId: string; correct: boolean; parentId: string; parentTag: string; explanation: string }>; entries: Array<{ place: number; username: string; score: number }> };
+type Result = { date?: string; username?: string | null; streak?: number; correct: number; total: number; elapsedSeconds: number; score: number; rank: number | null; details: Array<{ replyId: string; correct: boolean; parentId: string; parentTag: string; explanation: string }>; entries: Array<{ place: number; username: string; score: number }> };
 
 function formatTime(seconds: number) { return `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`; }
 
