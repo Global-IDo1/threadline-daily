@@ -1,0 +1,43 @@
+name: Validate Threadline community upgrade
+
+on:
+  push:
+    branches: [community-upgrade]
+    paths:
+      - ".github/workflows/validate-source.yml"
+      - "source/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: community-upgrade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.18.0"
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Unit tests
+        run: npm run test:unit
+      - name: TypeScript
+        run: npm run test:types
+      - name: Lint
+        run: npm run lint
+      - name: Production build
+        run: npm run build
+      - name: Upload production build
+        uses: actions/upload-artifact@v4
+        with:
+          name: threadline-community-upgrade-build
+          path: source/dist/
+          if-no-files-found: error
+          retention-days: 7
