@@ -1,6 +1,6 @@
 # Threadline — Devpost description for the community-upgrade release
 
-> **Release gate:** This updated description is ready to use only after the Community Reconstruction build has been uploaded to Devvit, installed in the public test subreddit, and verified in the native Reddit app. Until then, the formally submitted project remains the original 0.0.3 build.
+> **Release status:** The Community Reconstruction build was uploaded privately as Devvit 0.0.4 and installed in `r/threadlinepuzzle` on 29 November 2026. The updated post still needs a fresh visual playthrough and independent player testing before these claims are presented as live demo evidence. The original Devpost entry remains the same formally submitted project.
 
 ## Tagline
 
@@ -38,7 +38,7 @@ The leaderboard and individual daily attempt are associated with a Reddit userna
 
 ## Validation
 
-The community-upgrade source passed a clean Node.js 24.18.0 CI run: dependency installation, nine unit tests, TypeScript project check, ESLint, and Vite production build. This validates the source build. Add the upgraded Devvit version and live Reddit playtest evidence here only after the new version has actually been uploaded and tested.
+The community-upgrade source passed a clean Node.js 24.18.0 CI run: dependency installation, nine unit tests, TypeScript project check, ESLint, and Vite production build. Tablet validation also passed on Node.js 24.17.0. Devvit CLI confirmed private upload and installation of 0.0.4 in `r/threadlinepuzzle`. A fresh visual playthrough and genuine independent player results still need to be captured before claiming that the community UI has been field-tested.
 
 ## Demo
 
