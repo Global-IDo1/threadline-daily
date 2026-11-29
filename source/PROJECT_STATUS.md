@@ -1,47 +1,73 @@
-# Threadline — build and submission status
+# Threadline — competition and release status
 
-## Competition
-- Reddit's Game of the Day Hackathon 2026.
-- Submission deadline: 8 December 2026, 6:00 PM Pacific (9 December 2026, 7:30 AM IST).
-- Current targets: game awards / $1,000 Honorable Mentions and the separate $200 Most Valuable Feedback award.
-- The official page says not to submit for public app review during the hackathon. Upload/playtest the app privately; the test subreddit/post must be accessible to judges (public subreddit under 200 members, or add the Devvit admin-join bot to a private test subreddit).
+**Competition:** Reddit's Game of the Day Hackathon 2026  
+**Devpost project:** https://devpost.com/software/threadline-rebuild-the-thread  
+**Demo post:** https://www.reddit.com/r/threadlinepuzzle/comments/1y7mazw/threadline_daily_conversation_puzzle/  
+**Devvit app:** https://developers.reddit.com/apps/threadline-daily  
+**Repository:** https://github.com/Global-IDo1/threadline-daily
 
-## Product
-- Threadline is an original Reddit-native daily conversation reconstruction puzzle.
-- Thirty hand-authored scenarios rotate by UTC date.
-- Each puzzle has three parent comments and three detached replies. Players rebuild the one-to-one conversation mapping using tap-first controls.
-- Includes explanation reveal, server-measured timing, one attempt per signed-in Reddit user per day, and a subreddit-local daily leaderboard.
-- A stable custom post advances automatically at UTC midnight; older permalinks still show the current daily puzzle. Attempts and leaderboard entries are shared per subreddit/date.
-- No paid API, external database, analytics service, or third-party runtime is required.
+## Submitted entry
 
-## Local source status
-- Source package: `/mnt/data/threadline-devvit/` (portable archives: `/mnt/data/threadline-devvit-latest.zip` and `/mnt/data/threadline-devvit-latest.tar.gz`).
-- Source archive from the first draft was transferred to the tablet and passed `tar -tzf` integrity verification.
-- Subsequent improvements (30 puzzles, stable-post daily rotation, server-side clock, Redis transaction, daily streak, guest timing, accessibility corrections, and a guest result timer fix) are in the latest local source but have not yet been transferred back to the tablet.
-- Offline validation on 28 November: all 7 pure game/content tests pass under Node 22 using TypeScript transpilation; all 10 TS/TSX modules pass syntax transpilation. This is not a substitute for the full project type-check. A concrete bug was fixed so guest elapsed time is sent to the server for the unranked result card. The deploy script now runs unit tests, type-check, lint and production build before `devvit upload`; the public-publish script was removed to avoid accidentally publishing during the event.
-- Full dependency installation, semantic project type-check, lint, production build, `devvit upload`, and live playtest remain unverified because package installation stalled on npm metadata and the tablet's remote agent stopped responding.
-- Current GitHub repository: `https://github.com/Global-IDo1/threadline-daily`.
-- The repository currently contains six temporary base64 transfer segments; replace these with the actual source files before linking it in the Devpost entry.
+- Devpost entry is formally **SUBMITTED** (project ID 1324140).
+- Devpost Additional Info is complete (5/5).
+- Feedback Award is selected.
+- The official Developer Feedback Survey was submitted and Google Forms confirmed that the response was recorded.
+- The original app release installed in the public test subreddit is `threadline-daily@0.0.3`.
+- The app has been played successfully in the native Reddit Android app. One owner-account test completed 3/3 connections in 19 seconds. This is a technical smoke test, not evidence of independent adoption.
+- The test subreddit was below the hackathon's 200-member maximum when checked. Independent player engagement remains the main competition weakness.
 
-## Environment and remote control
-- Samsung SM-T225 / Termux, Node v24.17.0, npm 11.17.0, Git 2.54.0, about 2.7 GB RAM and 10 GB free storage at last inspection.
-- Reddit's current quickstart specifies Node 24.18.0+. Termux package was at 24.17.0 at last inspection; this needs rechecking.
-- Remote Commander and the local Chrome DevTools tunnel were restored once; Chrome control worked.
-- `npm install --no-audit --no-fund` was started in `$HOME/ai-automation/projects/threadline`, PID 6819. It remained stuck while fetching package metadata; no `node_modules` directory had appeared at the last check.
-- Subsequent Remote Commander calls timed out with no device response, although the dashboard continued to show the device as online. Resume by reopening the Remote Commander agent/Termux on the tablet and confirming the device responds before retrying commands.
+## Current submitted release: 0.0.3
 
-## Devpost / Reddit account
-- Devpost sign-in succeeded in the tablet's browser. The user now reports Reddit and Devpost have both been installed and logged in on the tablet.
-- The Devpost hackathon registration form was opened at browser tab 1171, but registration is not complete.
-- Required registration fields not yet confirmed: exact legal last name and Reddit username. Do not invent either. The registration form also requires the entrant to acknowledge the eligibility requirements and Official Rules.
-- Reddit's web home loaded but no logged-in username was visible in the inspected page.
+Threadline is an original Reddit-native daily conversation reconstruction game. A daily scenario shows three parent comments and three detached replies; players reconnect each reply to the parent it answers.
 
-## Still required before a valid entry
-1. Confirm the exact legal last name and Reddit username; the entrant must review and acknowledge the eligibility requirements and Official Rules to finish registration.
-2. Restore responsive Remote Commander access.
-3. Transfer the latest source into the tablet and install npm dependencies.
-4. Run `npm run test:unit`, `npm run test:types`, `npm run lint`, and `npm run build`; fix every failure.
-5. Run `npx devvit login`, `npm run dev`, and test the game in Reddit.
-6. Upload privately with `devvit upload`; do not run `devvit publish` / `npm run launch`.
-7. Install/playtest on an accessible public test subreddit with fewer than 200 members, create the demo post, and capture the post/app URLs.
-8. Complete the actual Devpost submission and the optional developer feedback form with accurate, actionable observations from the real build process.
+Release 0.0.3 provides:
+- 30 hand-authored daily scenarios with deterministic UTC rotation.
+- Touch-first controls and answer explanations.
+- One ranked attempt per signed-in Reddit account per UTC day.
+- Server-measured time, accuracy-first scoring, streaks, and a subreddit-local leaderboard.
+- Guest play without a ranked result.
+
+The default `main` branch and the Devvit 0.0.3 installation remain unchanged by the experimental upgrade work.
+
+## Competitive upgrade branch
+
+Branch: [`community-upgrade`](https://github.com/Global-IDo1/threadline-daily/tree/community-upgrade)
+
+The new feature is **Community Reconstruction**. After a signed-in player completes their ranked attempt, the game displays anonymous subreddit-wide parent choices for each reply, the average number correct, overall accuracy, and whether the community majority matches the answer key.
+
+Implementation details:
+- The existing daily Redis NX attempt claim is the deduplication guard, so one ranked submission contributes at most once per account per UTC day.
+- Redis `incrBy` and sorted-set `zIncrBy` update aggregate counts.
+- Community totals contain counts and answer-option labels, not usernames.
+- The `/api/community` endpoint requires sign-in and a completed attempt; it does not reveal the aggregated answer breakdown before a player submits.
+- Guest attempts do not contribute.
+- Community keys expire after 35 days and are isolated to the subreddit installation.
+- Historical 0.0.3 attempts are not backfilled; aggregates begin with ranked submissions after the upgrade is installed.
+
+The source and documentation are under `source/` on the upgrade branch. The default `main` branch remains the original submitted source snapshot.
+
+## Automated validation of the upgrade source
+
+GitHub Actions run [46247111829](https://github.com/Global-IDo1/threadline-daily/actions/runs/46247111829) completed successfully on Node.js 24.18.0:
+- Dependency installation: passed
+- Unit tests: passed (9 tests)
+- TypeScript project check: passed
+- ESLint: passed
+- Vite production build: passed
+
+A production build artifact was uploaded by that run. This proves the source builds; it does not prove the upgraded version has been uploaded to Devvit or rendered in a live Reddit post.
+
+## Remaining release gate
+
+The connected Android tablet was offline during the upgrade work, so the Devvit CLI upload and live playtest of the upgraded branch have **not** been completed. The live app must not be described as having Community Reconstruction until a new private Devvit upload has succeeded and the updated post has been tested.
+
+Once the tablet's existing Desktop Commander agent reconnects:
+1. Pull the `community-upgrade` branch.
+2. Work from the `source/` project directory.
+3. Run `npm ci`, `npm run test:unit`, `npm run test:types`, `npm run lint`, and `npm run build`.
+4. Run `npx devvit upload` only; do not run `devvit publish` during the event.
+5. Install the uploaded version in `r/threadlinepuzzle` and test the updated interactive post. Do not clear or manipulate existing player data to simulate engagement.
+6. Capture an actual screen recording of the updated game for the optional sub-60-second Devpost demo video.
+7. Update the existing Devpost entry with the true new version details and demo evidence before the submission deadline.
+
+The hackathon does not guarantee a prize. Independent player testing and a clear demonstration remain important; a passing build is not a judging result.
