@@ -11,63 +11,70 @@
 - Devpost entry is formally **SUBMITTED** (project ID 1324140).
 - Devpost Additional Info is complete (5/5).
 - Feedback Award is selected.
-- The official Developer Feedback Survey was submitted and Google Forms confirmed that the response was recorded.
-- The original app release installed in the public test subreddit is `threadline-daily@0.0.3`.
-- The app has been played successfully in the native Reddit Android app. One owner-account test completed 3/3 connections in 19 seconds. This is a technical smoke test, not evidence of independent adoption.
-- The test subreddit was below the hackathon's 200-member maximum when checked. Independent player engagement remains the main competition weakness.
+- The official Developer Feedback Survey was submitted; Google Forms confirmed the response was recorded.
+- The Devpost entry remains the original submitted entry; no second account or duplicate project was created.
+- The test subreddit remains `r/threadlinepuzzle`; the app stays a private playtest upload and has not been submitted for public app publishing.
+- Independent player engagement is still the main competition weakness.
 
-## Current submitted release: 0.0.3
+## Current release: 0.0.4
 
-Threadline is an original Reddit-native daily conversation reconstruction game. A daily scenario shows three parent comments and three detached replies; players reconnect each reply to the parent it answers.
+On 29 November 2026, Devvit CLI 0.15.6 confirmed:
+- Authenticated account: `u/Careless_Werewolf148`.
+- Private upload automatically assigned version `0.0.4`.
+- Five new WebView assets uploaded and upload completed successfully.
+- `devvit install threadlinepuzzle threadline-daily@0.0.4` completed successfully.
+- `devvit list installs threadlinepuzzle` returned `threadline-daily (v0.0.4)`.
 
-Release 0.0.3 provides:
-- 30 hand-authored daily scenarios with deterministic UTC rotation.
+The existing test installation has therefore been upgraded from 0.0.3 to 0.0.4. The Devvit app was not publicly published.
+
+## Game
+
+Threadline is an original Reddit-native daily conversation reconstruction game. A UTC-selected daily scenario has three parent comments and three detached replies; players reconnect each reply to the parent it answers.
+
+Version 0.0.4 includes:
+- Thirty hand-authored daily scenarios with deterministic UTC rotation.
 - Touch-first controls and answer explanations.
 - One ranked attempt per signed-in Reddit account per UTC day.
-- Server-measured time, accuracy-first scoring, streaks, and a subreddit-local leaderboard.
+- Server-measured timing, accuracy-first scoring, streaks and a subreddit-local leaderboard.
 - Guest play without a ranked result.
+- **Community Reconstruction:** after a signed-in user completes their ranked attempt, the UI reveals anonymous subreddit-wide parent choices per reply, average correct connections, accuracy, and community majority correctness.
 
-The default `main` branch and the Devvit 0.0.3 installation remain unchanged by the experimental upgrade work.
+## Community data behavior
 
-## Competitive upgrade branch
-
-Branch: [`community-upgrade`](https://github.com/Global-IDo1/threadline-daily/tree/community-upgrade)
-
-The new feature is **Community Reconstruction**. After a signed-in player completes their ranked attempt, the game displays anonymous subreddit-wide parent choices for each reply, the average number correct, overall accuracy, and whether the community majority matches the answer key.
-
-Implementation details:
-- The existing daily Redis NX attempt claim is the deduplication guard, so one ranked submission contributes at most once per account per UTC day.
-- Redis `incrBy` and sorted-set `zIncrBy` update aggregate counts.
-- Community totals contain counts and answer-option labels, not usernames.
-- The `/api/community` endpoint requires sign-in and a completed attempt; it does not reveal the aggregated answer breakdown before a player submits.
-- Guest attempts do not contribute.
+- The existing daily Redis NX attempt claim is the deduplication guard: one ranked submission contributes at most once per Reddit account per UTC day.
+- Redis `incrBy` and sorted-set `zIncrBy` update anonymous aggregate counts.
+- Aggregate records contain counts and parent-option labels, not usernames.
+- `/api/community` requires sign-in and a completed attempt; the distribution is not exposed before submission.
+- Guests do not contribute.
 - Community keys expire after 35 days and are isolated to the subreddit installation.
-- Historical 0.0.3 attempts are not backfilled; aggregates begin with ranked submissions after the upgrade is installed.
+- Historical 0.0.3 attempts are not backfilled. Aggregates begin with ranked submissions made after 0.0.4 was installed.
+- No votes, comments, users, or leaderboard scores have been fabricated.
 
-The source and documentation are under `source/` on the upgrade branch. The default `main` branch remains the original submitted source snapshot.
+## Validation
 
-## Automated validation of the upgrade source
-
-GitHub Actions run [46247111829](https://github.com/Global-IDo1/threadline-daily/actions/runs/46247111829) completed successfully on Node.js 24.18.0:
-- Dependency installation: passed
-- Unit tests: passed (9 tests)
-- TypeScript project check: passed
+GitHub Actions run [46247292974](https://github.com/Global-IDo1/threadline-daily/actions/runs/46247292974) completed successfully on Node.js 24.18.0:
+- Dependencies: passed
+- Unit tests: 9/9 passed
+- TypeScript: passed
 - ESLint: passed
 - Vite production build: passed
 
-A production build artifact was uploaded by that run. This proves the source builds; it does not prove the upgraded version has been uploaded to Devvit or rendered in a live Reddit post.
+Tablet-side validation in the isolated workspace also passed on Node.js 24.17.0:
+- Unit tests: 9/9 passed
+- TypeScript: passed
+- ESLint: zero errors; two non-blocking Fast Refresh warnings
+- Vite production build: passed
 
-## Remaining release gate
+The tablet runs Node.js 24.17.0, below the declared 24.18.0 minimum. The release-line CI check was therefore also completed on Node.js 24.18.0. Devvit CLI uploaded 0.0.4 and installed it in `r/threadlinepuzzle`.
 
-The connected Android tablet was offline during the upgrade work, so the Devvit CLI upload and live playtest of the upgraded branch have **not** been completed. The live app must not be described as having Community Reconstruction until a new private Devvit upload has succeeded and the updated post has been tested.
+## Remaining evidence
 
-Once the tablet's existing Desktop Commander agent reconnects:
-1. Pull the `community-upgrade` branch.
-2. Work from the `source/` project directory.
-3. Run `npm ci`, `npm run test:unit`, `npm run test:types`, `npm run lint`, and `npm run build`.
-4. Run `npx devvit upload` only; do not run `devvit publish` during the event.
-5. Install the uploaded version in `r/threadlinepuzzle` and test the updated interactive post. Do not clear or manipulate existing player data to simulate engagement.
-6. Capture an actual screen recording of the updated game for the optional sub-60-second Devpost demo video.
-7. Update the existing Devpost entry with the true new version details and demo evidence before the submission deadline.
+The attempted Android screen capture for the updated post returned an error, so a fresh visual playthrough of 0.0.4 has **not** been confirmed. The previous native Reddit playtest on 0.0.3 completed 3/3 in 19 seconds, but that is not a validation of the new Community Reconstruction UI. The owner's 29 November ranked attempt was already used before 0.0.4, so it was not repeated and is not included in new community aggregates.
 
-The hackathon does not guarantee a prize. Independent player testing and a clear demonstration remain important; a passing build is not a judging result.
+The remaining high-value evidence is:
+1. Open the existing demo post in the native Reddit app and confirm the 0.0.4 UI renders.
+2. Let genuine independent players complete the next daily puzzle and verify their anonymous counts appear.
+3. Record a real screen capture under 60 seconds and add it to the existing Devpost entry.
+4. Update the Devpost description with the verified 0.0.4 Community Reconstruction feature before the deadline.
+
+No prize outcome is known or guaranteed. A working upgraded build does not establish broad player adoption or a judging result.
