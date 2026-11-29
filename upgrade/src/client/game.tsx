@@ -171,7 +171,7 @@ function App() {
               const leader = reply.choices[0];
               const leaderTag = puzzle.parents.find((parent) => parent.id === leader?.parentId)?.tag;
               return <article className="community-read-card" key={reply.replyId}>
-                <div className="community-read-head"><span>REPLY / 0{index + 1}</span><strong>{leaderTag ? `MOST CHOSEN: ${leaderTag}` : 'NO CLEAR LEAD'}</strong></div>
+                <div className="community-read-head"><span>REPLY / 0{index + 1}</span><strong>{leader?.count ? reply.choices[1]?.count === leader.count ? 'SHARED LEAD' : `MOST CHOSEN: ${leaderTag}` : 'NO CLEAR LEAD'}</strong></div>
                 <div className="community-choice-list">
                   {reply.choices.map((choice) => {
                     const parentTag = puzzle.parents.find((parent) => parent.id === choice.parentId)?.tag ?? choice.parentId;
