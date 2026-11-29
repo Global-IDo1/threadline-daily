@@ -7,7 +7,7 @@
 - The core mechanic is built around nested comments, not a generic trivia format.
 - Players reconstruct a conversation tree and are invited to discuss their reasoning in the post comments without spoiling the answer.
 - Thirty original, hand-authored scenarios rotate automatically at UTC midnight, providing more than four weeks of daily content before the first repeat. A stable Reddit post serves the current puzzle even when opened from an older permalink; any post for the app shows the same daily puzzle, attempt state, streak, and subreddit leaderboard.
-- The subreddit gets its own daily leaderboard and a consecutive-day play streak; the score is accuracy-first, with server-measured completion time used only as a tie-breaker. Guest play remains available, but guests are not ranked.
+- Each subreddit installation gets its own daily leaderboard, consecutive-day streak, and anonymous Community Reconstruction. After a signed-in player finishes their ranked attempt, they can see the subreddit’s aggregate parent choices for each reply, average score, accuracy, and majority consensus. The score remains accuracy-first, with server-measured completion time used only as a tie-breaker. Guest play remains available, but guests are not ranked.
 - The interface is tap-first and designed for the Reddit mobile webview; it does not depend on dragging cards or hovering.
 
 ## How to play
@@ -16,7 +16,22 @@
 2. For each scrambled reply, choose the parent comment it responds to.
 3. Each parent can be matched once.
 4. Submit once to reveal the correct thread and explanations.
-5. Compare your best score with the community leaderboard and discuss the puzzle in the Reddit comments.
+5. Compare your score with the subreddit leaderboard. After a ranked attempt, inspect the anonymous Community Reconstruction to see where the subreddit agreed or split, then discuss your reasoning in the Reddit comments.
+
+
+## Community Reconstruction
+
+The game now turns individual play into a shared subreddit result:
+
+- Each signed-in Reddit account can contribute one ranked attempt per UTC day, enforced by the existing atomic Redis attempt claim.
+- A successful ranked attempt adds one anonymous vote for each of the three reply-to-parent choices, plus the player count and total correct connections.
+- The result view shows the distribution of parent choices, where the community majority landed, average correct connections, and overall accuracy.
+- Ties are displayed as a split rather than being presented as a majority. Guests can play, but their attempts are not included in the shared statistics.
+- The `/api/community` endpoint requires both Reddit sign-in and a completed daily attempt. The shared answer distribution is therefore not exposed before a player has submitted.
+- Community aggregates contain counts and parent labels, not usernames. They are stored in the Redis namespace for that subreddit and expire after 35 days; they are not combined into a global leaderboard.
+- Aggregation begins with ranked submissions made after the upgraded version is installed. Previous attempts from version 0.0.3 are not retroactively added.
+
+This mechanic uses Redis `incrBy` and sorted-set `zIncrBy` operations, with the one-attempt claim as the deduplication guard. It does not create votes, comments, or engagement on behalf of players.
 
 ## Stack
 
@@ -79,4 +94,4 @@ The server stores a Reddit username, daily score/result, a consecutive-day play 
 
 ## Quality checks
 
-The seven unit tests cover UTC-midnight rotation, the 30-day content cycle, accuracy-first scoring, answer-key privacy, all 30 puzzle mappings, and rejection of malformed or duplicate assignments. The deploy script runs unit tests, TypeScript checks, lint, and the production build before uploading the private test version. The live Devvit playtest is still required to verify Reddit authentication, custom-post creation, and Redis transaction behavior in the target subreddit.
+The nine unit tests cover UTC-midnight rotation, the 30-day content cycle, accuracy-first scoring, answer-key privacy, all 30 puzzle mappings, rejection of malformed or duplicate assignments, community aggregation, honest tie handling, and the empty-community case. The isolated upgrade branch has passed a clean CI run on Node.js 24.18.0: dependency installation, unit tests, TypeScript project check, ESLint, and Vite production build. The live Devvit upload and playtest of the upgraded version are still required to verify Reddit authentication, custom-post rendering, and live Redis behavior in the target subreddit.
