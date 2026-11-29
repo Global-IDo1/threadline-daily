@@ -1,29 +1,26 @@
-# Devpost submission draft — Threadline
+# Devpost submission — Threadline: Rebuild the Thread
 
 ## Tagline
-A daily puzzle about Reddit's superpower: putting the conversation back together.
+A daily Reddit-native game where you reconnect a conversation—and then see how the subreddit read it.
 
 ## Inspiration
-Reddit conversations are not flat comment streams. Context lives in the reply tree: who answered whom, which detail they picked up, and how one branch of a discussion unfolded. Threadline turns that structure into a tiny daily deduction game.
+Reddit conversations are not flat comment streams. Context lives in the reply tree: who answered whom, which detail they picked up, and how one branch of a discussion unfolded. Threadline turns that structure into a short daily deduction game and makes the community's different interpretations part of the reveal.
 
 ## What it does
-Threadline rotates through 30 original, hand-authored mini-scenarios—more than four weeks of daily content before the first repeat. Each puzzle contains three parent comments and three replies detached from their original places. Players reconnect each reply to the parent it logically answers. The game checks the full mapping, explains every connection, measures time on the server, and records one accuracy-first result per Reddit user per UTC day on that subreddit’s leaderboard.
+Threadline rotates through 30 original, hand-authored mini-scenarios. Each daily puzzle contains three parent comments and three replies detached from their original places. Players reconnect each reply to the parent it logically answers. The game explains every connection, measures time on the server, and records one accuracy-first result per Reddit user per UTC day on that subreddit's leaderboard.
+
+In the community-signal upgrade, each successful ranked attempt also contributes one anonymous choice for each reply. Threadline aggregates those choices per subreddit and day. Once three distinct ranked players have completed the puzzle, the game reveals the community read: the distribution of parent choices for every reply. The aggregate is not shown before a player submits their own attempt, and voter usernames are never included in the breakdown.
 
 ## How we built it
-Threadline is built with Reddit Devvit Web, React, TypeScript, Vite and a Hono server. The client is a touch-first interactive post. The server selects a deterministic UTC daily puzzle, validates answer mappings, and stores best daily scores in Devvit Redis. The game does not require paid APIs or external services.
+Threadline is built with Reddit Devvit Web, React, TypeScript, Vite and a Hono server. The client is a touch-first interactive post. The server selects a deterministic UTC daily puzzle, validates answer mappings, and stores daily scores and community counters in Devvit Redis. Redis SET NX enforces one ranked attempt per user per day; atomic hash increments collect anonymous choice totals. The game requires no paid APIs or external services.
 
 ## What makes it Reddit-native
-The gameplay uses nested conversation structure as its central mechanic. Players are encouraged to compare their reasoning in the Reddit comment section while avoiding spoilers for people who have not played. Each subreddit installation has its own community leaderboard.
+The core mechanic is the nested comment structure itself. The post is the game board, the subreddit has its own leaderboard, and the anonymous post-play community read turns separate attempts into a shared conversation about how people interpreted the same thread. Players can then discuss the hardest connection in Reddit comments without spoiling the puzzle for people who have not played.
 
 ## Challenges
-The key design challenge was making a thread-tree puzzle usable on small touchscreens. Instead of drag-and-drop, each reply offers three clear, accessible tap targets; a parent can only be used once. A server-side timer prevents a client from claiming an artificially fast result, while a Redis transaction enforces the one-attempt rule and keeps the leaderboard consistent.
+The central design challenge was making a thread-tree puzzle usable on small touchscreens. Instead of drag-and-drop, each reply offers three accessible tap targets; choosing an occupied parent swaps the assignments. A server-side timer prevents a client from claiming an artificially fast result, while Redis enforces the one-attempt rule. The community aggregate needed to be anonymous, scoped to a subreddit and UTC day, and unavailable until enough independent attempts existed to avoid presenting one person's result as a community signal.
 
 ## What's next
-More authored daily scenarios, additional thread shapes, and community-created puzzle packs with moderator review.
+A larger authored puzzle bank, difficulty calibration from actual play data, additional accessibility checks, and moderator-reviewed community-created puzzle packs.
 
-## Submission checklist
-- [ ] App listing URL from developers.reddit.com/apps/...
-- [ ] Public Reddit test post URL in a subreddit with fewer than 200 members
-- [ ] Public demo video under 60 seconds (optional but recommended)
-- [ ] Confirm Devpost account joined the hackathon
-- [ ] Complete official developer feedback survey separately if seeking the feedback award
+> Submission note: This text describes the upgrade candidate. Do not replace the live Devpost description until the upgraded version has passed CI, been uploaded to Devvit, and been verified in the Reddit test post.

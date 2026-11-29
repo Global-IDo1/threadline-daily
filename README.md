@@ -8,6 +8,7 @@
 - Players reconstruct a conversation tree and are invited to discuss their reasoning in the post comments without spoiling the answer.
 - Thirty original, hand-authored scenarios rotate by UTC date, providing more than four weeks of daily content before the first repeat.
 - Each subreddit installation gets its own daily leaderboard and consecutive-day streak.
+- In the community-signal upgrade, every successful ranked attempt contributes one anonymous choice per reply. After three unique ranked players have completed the puzzle, players can compare the subreddit-wide distribution without seeing voter identities.
 - Accuracy is primary; server-measured completion time is only a tie-breaker.
 - The interface is tap-first and designed for the Reddit mobile webview; it does not depend on dragging cards or hovering.
 
@@ -18,6 +19,7 @@
 3. Each parent can be matched once. Choosing an occupied parent swaps the assignments.
 4. Submit once to reveal the correct thread and short explanations.
 5. Compare your result with the community leaderboard and discuss the puzzle in the Reddit comments.
+6. In the community-signal upgrade, view the anonymous distribution of how other ranked players connected each reply after at least three independent attempts exist.
 
 ## The daily loop
 
@@ -30,7 +32,7 @@ Signed-in Reddit players receive one ranked attempt per UTC day. The server reco
 - Reddit Devvit Web Interactive Posts
 - React + TypeScript + Vite
 - Hono server routes
-- Devvit Redis sorted sets and atomic `SET NX` claims for daily leaderboard scoring and one-attempt enforcement
+- Devvit Redis sorted sets, atomic `SET NX` claims, and hash counters for leaderboard scoring, one-attempt enforcement, and anonymous community choices
 
 No paid API, external database, analytics service, or third-party runtime is required.
 
@@ -97,12 +99,16 @@ The demo subreddit is the public test installation (`r/threadlinepuzzle`). Its s
 
 ## Data and privacy
 
-The server stores a Reddit username, daily score/result, consecutive-day streak, and a short-lived server-side start timestamp in the Redis namespace for the subreddit installation. The start timestamp expires after 24 hours and is deleted after a successful submission. Daily attempt/result and streak records expire after 90 days; daily leaderboard keys expire after 35 days. The app does not request email addresses or external profile information. Unauthenticated play remains available, but only signed-in Reddit users can appear on the leaderboard.
+The server stores a Reddit username, daily score/result, consecutive-day streak, and a short-lived server-side start timestamp in the Redis namespace for the subreddit installation. The upgrade also stores only aggregate parent-choice counters and a daily participant total; it does not store voter identities in the community breakdown. The start timestamp expires after 24 hours and is deleted after a successful submission. Daily attempt/result and streak records expire after 90 days; daily leaderboard keys expire after 35 days. The app does not request email addresses or external profile information. Unauthenticated play remains available, but only signed-in Reddit users can appear on the leaderboard.
 
 ## Quality checks
 
 The seven unit tests cover UTC puzzle rotation, daily content cycling, accuracy-first scoring, answer-key privacy, all 30 puzzle mappings, and rejection of malformed or duplicate assignments. On 28 November 2026, local validation completed successfully: 7/7 unit tests, TypeScript project check, ESLint with zero errors (two non-blocking warnings), and Vite production build. Devvit CLI confirmed that version `0.0.3` is uploaded and installed in `r/threadlinepuzzle`. The public post's Reddit metadata identifies it as a custom post created by the app; the app webview host returned HTTP 200 for the splash page. A full independent judge-side playthrough remains the best final validation.
 
+## Upgrade status
+
+The `community-signal-upgrade` branch contains the anonymous post-play community read, server-side Redis aggregation, and additional unit tests. It is a candidate upgrade, not the live Devvit build. The submitted 0.0.3 installation remains unchanged until the branch passes CI and the new version is uploaded and playtested.
+
 ## What is next
 
-The current build contains a 30-scenario authored cycle. Future improvements include a larger scenario bank, more varied conversation settings, difficulty calibration, and further accessibility checks.
+The current authored cycle contains 30 scenarios. Next priorities are a larger scenario bank, more varied conversation settings, difficulty calibration from real play data, further accessibility checks, and moderator-reviewed community-created puzzle packs.
