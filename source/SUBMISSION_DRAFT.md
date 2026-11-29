@@ -1,29 +1,45 @@
-# Devpost submission draft — Threadline
+# Threadline — Devpost description for the community-upgrade release
+
+> **Release gate:** This updated description is ready to use only after the Community Reconstruction build has been uploaded to Devvit, installed in the public test subreddit, and verified in the native Reddit app. Until then, the formally submitted project remains the original 0.0.3 build.
 
 ## Tagline
-A daily puzzle about Reddit's superpower: putting the conversation back together.
+
+A daily puzzle about Reddit's superpower: putting the conversation back together — then seeing how the whole subreddit read it.
 
 ## Inspiration
-Reddit conversations are not flat comment streams. Context lives in the reply tree: who answered whom, which detail they picked up, and how one branch of a discussion unfolded. Threadline turns that structure into a tiny daily deduction game.
+
+Reddit conversations are not flat comment streams. Context lives in the reply tree: who answered whom, which detail they picked up, and how one branch of a discussion unfolded. Threadline turns that structure into a bite-sized daily deduction game. The community layer takes the idea one step further: after solving the thread, players can see how the subreddit reconstructed the same conversation.
 
 ## What it does
-Threadline rotates through 30 original, hand-authored mini-scenarios—more than four weeks of daily content before the first repeat. Each puzzle contains three parent comments and three replies detached from their original places. Players reconnect each reply to the parent it logically answers. The game checks the full mapping, explains every connection, measures time on the server, and records one accuracy-first result per Reddit user per UTC day on that subreddit’s leaderboard.
 
-## How we built it
-Threadline is built with Reddit Devvit Web, React, TypeScript, Vite and a Hono server. The client is a touch-first interactive post. The server selects a deterministic UTC daily puzzle, validates answer mappings, and stores best daily scores in Devvit Redis. The game does not require paid APIs or external services.
+Thirty original, hand-authored mini-scenarios rotate by UTC date. Each daily challenge contains three parent comments and three detached replies. Players reconnect each reply to the parent it logically answers, then receive a result with explanations, a server-measured time, a streak, and a subreddit-local leaderboard position.
+
+After a signed-in player completes their single ranked attempt, **Community Reconstruction** reveals anonymous subreddit-wide choices for each reply. Players can compare their own reasoning with the distribution, see where the majority landed, and identify the connection that split the community. Tied results are shown as ties; the game does not manufacture a majority.
 
 ## What makes it Reddit-native
-The gameplay uses nested conversation structure as its central mechanic. Players are encouraged to compare their reasoning in the Reddit comment section while avoiding spoilers for people who have not played. Each subreddit installation has its own community leaderboard.
+
+- The mechanic is built around nested comment context rather than generic trivia.
+- The subreddit is part of the result: each installation has its own daily leaderboard and anonymous community reconstruction.
+- Players see aggregate choices only after they have submitted, preventing the community distribution from spoiling the puzzle.
+- The Reddit comment section remains the natural place to discuss reasoning and compare interpretations.
+- UTC rotation, streaks, and daily content give the experience a repeatable return loop.
+
+## How we built it
+
+Threadline uses Reddit Devvit Web, React, TypeScript, Vite, Hono, and Devvit Redis. The server selects a deterministic UTC puzzle, validates one-to-one answer mappings, enforces one ranked attempt per signed-in Reddit account per day, measures ranked time on the server, and stores subreddit-local leaderboard data. The community layer uses atomic Redis counters and sorted-set increments to aggregate each accepted daily attempt without publishing player identities in the community breakdown.
 
 ## Challenges
-The key design challenge was making a thread-tree puzzle usable on small touchscreens. Instead of drag-and-drop, each reply offers three clear, accessible tap targets; a parent can only be used once. A server-side timer prevents a client from claiming an artificially fast result, while a Redis transaction enforces the one-attempt rule and keeps the leaderboard consistent.
 
-## What's next
-More authored daily scenarios, additional thread shapes, and community-created puzzle packs with moderator review.
+The core design challenge was making a conversation-tree puzzle usable on small touchscreens. Instead of drag-and-drop, each reply offers clear tap targets. The backend keeps answer keys off the public puzzle response, measures ranked time on the server, and uses an atomic daily claim to prevent repeat ranked submissions. The community layer needed to make the subreddit matter without exposing answers before a player finishes or storing usernames in the aggregate vote data.
 
-## Submission checklist
-- [ ] App listing URL from developers.reddit.com/apps/...
-- [ ] Public Reddit test post URL in a subreddit with fewer than 200 members
-- [ ] Public demo video under 60 seconds (optional but recommended)
-- [ ] Confirm Devpost account joined the hackathon
-- [ ] Complete official developer feedback survey separately if seeking the feedback award
+## Privacy and data
+
+The leaderboard and individual daily attempt are associated with a Reddit username as required for one-attempt enforcement and ranking. The community breakdown stores only aggregate counts and answer-option labels; it does not display or store player usernames in those aggregates. Community totals are scoped to the subreddit installation and expire after 35 days. Guest play is unranked and excluded from the community aggregate.
+
+## Validation
+
+The community-upgrade source passed a clean Node.js 24.18.0 CI run: dependency installation, nine unit tests, TypeScript project check, ESLint, and Vite production build. This validates the source build. Add the upgraded Devvit version and live Reddit playtest evidence here only after the new version has actually been uploaded and tested.
+
+## Demo
+
+Add a public screen recording under 60 seconds showing the real upgraded app inside Reddit: open the daily post, rebuild the conversation, submit, inspect the explanation/result, and reveal the Community Reconstruction. Do not present mockups or a simulated leaderboard as live gameplay.
